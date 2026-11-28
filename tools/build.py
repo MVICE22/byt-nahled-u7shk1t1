@@ -338,7 +338,7 @@ HTML = f'''<!doctype html>
 <section class="faq">
   <div class="wrap">
     <div class="eyebrow reveal">Časté otázky</div>
-    <h2 class="reveal">Co se nejčastěji <em>ptáte</em></h2>
+    <h2 class="reveal">Na co se nejčastěji <em>ptáte</em></h2>
     <div class="faq-list reveal">
       <details><summary>Prodáváte přes realitní kancelář?</summary><p>Ne. Prodej probíhá přímo od majitele, bez realitní kanceláře a bez provize.</p></details>
       <details><summary>Je byt vybavený?</summary><p>Ano, byt je kompletně vybavený. Je možné jej přebrat jak s vybavením, tak bez vybavení.</p></details>
