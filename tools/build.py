@@ -94,6 +94,7 @@ HTML = f'''<!doctype html>
 <link rel="preload" href="fonts/jost_vf_latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope_vf_latin-wght-normal.woff2" as="font" type="font/woff2" media="(max-width:640px)" crossorigin>
 <link rel="preload" href="fonts/inter_vf_latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="css/style.css?v={ASSET_V["css"]}">
 </head>
 <body>
@@ -273,7 +274,8 @@ HTML = f'''<!doctype html>
       <li>Billa 10 min pěšky</li>
     </ul>
     <div class="map reveal">
-      <iframe title="Mapa – Mezitraťová 343/26, Praha 9 – Hrdlořezy" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=14.5040%2C50.0940%2C14.5250%2C50.1040&amp;layer=mapnik&amp;marker=50.09898%2C14.51445"></iframe>
+      <div id="map" role="region" aria-label="Mapa – Mezitraťová 343/26, Praha 9 – Hrdlořezy"></div>
+      <div class="map-hint">Kliknutím mapu aktivujete (posun a přiblížení)</div>
       <div class="map-links"><span>Mezitraťová 343/26, Praha 9 – Hrdlořezy</span><a href="https://mapy.cz/zakladni?q=Mezitra%C5%A5ov%C3%A1%20343%2F26%2C%20Praha&amp;z=17" target="_blank" rel="noopener">Otevřít v Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=50.09898%2C14.51445" target="_blank" rel="noopener">Google Maps</a></div>
     </div>
   </div>
@@ -370,6 +372,7 @@ HTML = f'''<!doctype html>
 </div>
 
 <script src="js/main.js?v={ASSET_V["js"]}" defer></script>
+<script src="js/map.js?v=1" defer></script>
 </body>
 </html>
 '''
