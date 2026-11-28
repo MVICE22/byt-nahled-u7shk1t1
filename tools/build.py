@@ -109,7 +109,6 @@ HTML = f'''<!doctype html>
       <a href="#cena">Cena</a>
       <a href="#kontakt">Kontakt</a>
     </nav>
-    <a class="nav-cta" href="tel:+420737509539">Zavolat</a>
     <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
   </div>
 </header>
