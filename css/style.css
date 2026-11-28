@@ -32,7 +32,7 @@ h3{font-size:1.45rem;font-weight:400;letter-spacing:-.01em}
 p{margin:0 0 1em}
 em{font-style:normal;color:var(--accent)}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
-section{position:relative;scroll-margin-top:24px}
+section{position:relative;scroll-margin-top:0}
 .eyebrow{font:500 .76rem/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:14px;margin-bottom:22px}
 .eyebrow::before{content:"";width:36px;height:1px;background:currentColor}
 .lead{font-size:clamp(1.1rem,1.6vw,1.3rem);color:var(--muted);max-width:60ch}
