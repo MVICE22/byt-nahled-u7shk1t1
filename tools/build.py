@@ -270,6 +270,7 @@ HTML = f'''<!doctype html>
       <li>zastávka autobusu (146) 200 m, 2 min pěšky</li>
       <li>zastávka tramvaje (8, 37, 94) 10 min pěšky</li>
       <li>Lidl 700 m, 15 min pěšky</li>
+      <li>Billa 10 min pěšky</li>
     </ul>
   </div>
 </section>
