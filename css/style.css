@@ -346,9 +346,9 @@ footer p{margin:0;max-width:78ch}
 .area-list li{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:.98rem;color:rgba(255,255,255,.9)}
 .area-list li:first-child{border-top:1px solid rgba(255,255,255,.2)}
 
-.map{margin-top:38px;max-width:880px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.25);background:#1e090d}
+.map{margin-top:38px;max-width:720px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.25);background:#1e090d}
 .map{position:relative}
-.map #map{width:100%;height:420px;background:#e8e4dc}
+.map #map{width:100%;height:390px;background:#e8e4dc}
 .map #map:not(.active){cursor:pointer}
 .map-hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:500;background:rgba(30,9,13,.82);color:#fff;font-size:.85rem;padding:8px 14px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .3s}
 .map-hint.hide{opacity:0}

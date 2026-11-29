@@ -275,7 +275,7 @@ HTML = f'''<!doctype html>
     <div class="map reveal">
       <div id="map" role="region" aria-label="Mapa – Mezitraťová 343/26, Praha 9 – Hrdlořezy"></div>
       <div class="map-hint">Kliknutím mapu aktivujete (posun a přiblížení)</div>
-      <div class="map-links"><span>Mezitraťová 343/26, Praha 9 – Hrdlořezy</span><a href="https://mapy.cz/zakladni?q=Mezitra%C5%A5ov%C3%A1%20343%2F26%2C%20Praha&amp;z=17" target="_blank" rel="noopener">Otevřít v Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=50.09898%2C14.51445" target="_blank" rel="noopener">Google Maps</a></div>
+      <div class="map-links"><span>Mezitraťová 343/26, Praha 9 – Hrdlořezy</span><a href="https://mapy.cz/zakladni?q=Mezitra%C5%A5ov%C3%A1%20343%2F26%2C%20Praha&amp;z=17" target="_blank" rel="noopener">Otevřít v Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=50.0989973%2C14.5151022" target="_blank" rel="noopener">Google Maps</a></div>
     </div>
   </div>
 </section>
@@ -371,7 +371,7 @@ HTML = f'''<!doctype html>
 </div>
 
 <script src="js/main.js?v={ASSET_V["js"]}" defer></script>
-<script src="js/map.js?v=1" defer></script>
+<script src="js/map.js?v=2" defer></script>
 </body>
 </html>
 '''

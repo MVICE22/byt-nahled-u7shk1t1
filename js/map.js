@@ -3,11 +3,11 @@
 (function () {
   var box = document.getElementById('map');
   if (!box) return;
-  var LAT = 50.09898, LON = 14.51445;
+  var LAT = 50.0989973, LON = 14.5151022; // adresní bod 343/26 (stejná poloha jako na Sreality)
 
   function init() {
     var map = L.map(box, {
-      center: [LAT, LON], zoom: 16, minZoom: 12, maxZoom: 19,
+      center: [LAT, LON], zoom: 17, minZoom: 12, maxZoom: 19,
       dragging: false, touchZoom: false, scrollWheelZoom: false,
       doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false
     });
