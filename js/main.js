@@ -60,27 +60,62 @@
     var portrait=window.matchMedia('(max-aspect-ratio: 1/1)').matches;
     return portrait?{src:'media/prohlidka-mobil.mp4',poster:'media/poster-mobil.webp'}:{src:'media/prohlidka-siroka.mp4',poster:'media/poster-siroka.webp'};
   }
+  // vlastní ovládání videa: malá plovoucí lišta, bez tmavého přechodu přes obraz (nativní ovládání ho přidává)
+  var IC={play:'M8 5v14l11-7z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',vol:'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z',fs:'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z'};
+  function ic(d,c){return '<svg class="'+(c||'')+'" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="'+d+'" fill="currentColor"/></svg>'}
+  function fmt(t){t=Math.max(0,t|0);return (t/60|0)+':'+('0'+t%60).slice(-2)}
+  function player(){
+    var w=document.createElement('div'); w.className='vwrap paused ui';
+    var v=document.createElement('video'); v.playsInline=true; v.setAttribute('playsinline',''); w.appendChild(v);
+    var bar=document.createElement('div'); bar.className='vc';
+    bar.innerHTML='<button type="button" class="pp" aria-label="Přehrát / pozastavit">'+ic(IC.play,'i-play')+ic(IC.pause,'i-pause')+'</button>'+
+      '<input class="seek" type="range" min="0" max="1000" value="0" aria-label="Posun ve videu"><span class="tm">0:00 / 0:00</span>'+
+      '<button type="button" class="mu" aria-label="Zvuk zapnout / vypnout">'+ic(IC.vol)+'</button>'+
+      '<button type="button" class="fs" aria-label="Celá obrazovka">'+ic(IC.fs)+'</button>';
+    w.appendChild(bar);
+    var seek=$('.seek',bar), tm=$('.tm',bar), hide=null;
+    function toggle(){if(v.paused){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}else v.pause()}
+    function show(){w.classList.add('ui');clearTimeout(hide);if(!v.paused)hide=setTimeout(function(){w.classList.remove('ui')},2500)}
+    v.addEventListener('click',toggle);
+    $('.pp',bar).addEventListener('click',toggle);
+    v.addEventListener('play',function(){w.classList.remove('paused');show()});
+    v.addEventListener('pause',function(){w.classList.add('paused');show()});
+    v.addEventListener('ended',function(){w.classList.add('paused');show()});
+    function upd(){tm.textContent=fmt(v.currentTime)+' / '+fmt(v.duration||0);if(v.duration)seek.value=Math.round(v.currentTime/v.duration*1000)}
+    v.addEventListener('timeupdate',upd);v.addEventListener('loadedmetadata',upd);
+    seek.addEventListener('input',function(){if(v.duration)v.currentTime=seek.value/1000*v.duration});
+    $('.mu',bar).addEventListener('click',function(){v.muted=!v.muted;w.classList.toggle('muted',v.muted)});
+    $('.fs',bar).addEventListener('click',function(){
+      if(document.fullscreenElement)document.exitFullscreen();
+      else if(w.requestFullscreen)w.requestFullscreen();
+      else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+    });
+    ['mousemove','touchstart','keydown'].forEach(function(e){w.addEventListener(e,show,{passive:true})});
+    return {w:w,v:v};
+  }
+
   // záložka Video v galerii: přehrávač s posterem, stáhne se až po spuštění (preload=none)
-  var vp=$('.video-panel');
+  var vp=$('.video-panel'), pp=null;
   function panelVideo(){
-    var c=pick(), v=$('video',vp);
-    if(!v){v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='none';vp.appendChild(v)}
-    if(v.getAttribute('data-src')!==c.src){v.setAttribute('data-src',c.src);v.poster=c.poster;v.src=c.src}
+    var c=pick();
+    if(!pp){pp=player();pp.v.preload='none';vp.appendChild(pp.w)}
+    if(pp.v.getAttribute('data-src')!==c.src){pp.v.setAttribute('data-src',c.src);pp.v.poster=c.poster;pp.v.src=c.src}
   }
   // celoobrazovkový přehrávač (tlačítko v úvodu + dlaždice v galerii), spustí se hned
-  var vm=$('.vp'), vmv=null;
+  var vm=$('.vp'), mp=null;
   function openVideo(){
     var c=pick();
-    if(!vmv){vmv=document.createElement('video');vmv.controls=true;vmv.playsInline=true;vmv.setAttribute('playsinline','');vmv.preload='auto';vm.appendChild(vmv)}
-    vmv.poster=c.poster;vmv.src=c.src;
+    if(!mp){mp=player();mp.v.preload='auto';vm.appendChild(mp.w)}
+    mp.v.poster=c.poster;mp.v.src=c.src;
     vm.classList.add('open');document.body.style.overflow='hidden';
-    var pr=vmv.play(); if(pr&&pr.catch)pr.catch(function(){});
+    var pr=mp.v.play(); if(pr&&pr.catch)pr.catch(function(){});
     $('.x',vm).focus();
   }
   function closeVideo(){
     if(!vm.classList.contains('open'))return;
+    if(document.fullscreenElement)document.exitFullscreen();
     vm.classList.remove('open');document.body.style.overflow='';
-    if(vmv){vmv.pause();vmv.removeAttribute('src');vmv.load()}
+    if(mp){mp.v.pause();mp.v.removeAttribute('src');mp.v.load()}
   }
   $$('[data-video]').forEach(function(el){
     el.addEventListener('click',function(e){e.preventDefault();openVideo()});
