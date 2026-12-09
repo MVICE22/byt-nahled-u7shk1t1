@@ -1,5 +1,5 @@
 #!/bin/bash
-# Z originálních videí vyrobí webové verze + postery do media/.
+# Z originálních videí (i 4K) vyrobí webové verze v 1080p + postery do media/.
 # Použití: tools/video.sh <na-sirku.mp4> <na-vysku.mp4> [sekunda-posteru-sirka=56] [sekunda-posteru-vyska=2]
 # Výstup: media/prohlidka-siroka.mp4, media/prohlidka-mobil.mp4, media/poster-siroka.webp, media/poster-mobil.webp
 set -euo pipefail
@@ -7,10 +7,11 @@ cd "$(dirname "$0")/.."
 W="${1:?chybí video na šířku}"; M="${2:?chybí video na výšku}"
 PW="${3:-56}"; PM="${4:-2}"
 mkdir -p media
-enc(){ ffmpeg -y -v error -i "$1" -c:v libx264 -preset slow -crf 20 -maxrate 10M -bufsize 20M \
+# $3 = výsledné rozlišení (šířka:výška); 4K zdroj se zmenší lanczosem, což je ostřejší než 1080p zdroj
+enc(){ ffmpeg -y -v error -i "$1" -vf "scale=${3}:flags=lanczos" -c:v libx264 -preset slow -crf 20 -maxrate 10M -bufsize 20M \
   -profile:v high -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k "$2"; }
-enc "$W" media/prohlidka-siroka.mp4 &
-enc "$M" media/prohlidka-mobil.mp4 &
+enc "$W" media/prohlidka-siroka.mp4 1920:1080 &
+enc "$M" media/prohlidka-mobil.mp4 1080:1920 &
 wait
 T="$(mktemp -d)"
 ffmpeg -y -v error -ss "$PW" -i "$W" -frames:v 1 -vf scale=1600:-2 "$T/w.png"
