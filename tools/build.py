@@ -63,6 +63,12 @@ tiles="\n".join(
         <figcaption>{cap}</figcaption>
       </figure>''' for s,w,h,c,cap in P)
 
+vtile='''      <figure class="tile vtile reveal" tabindex="0" role="button" data-c="video" data-video aria-label="Přehrát video prohlídku">
+        <img src="media/poster-siroka.webp" width="1600" height="900" alt="Video prohlídka bytu" loading="lazy">
+        <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+        <figcaption>Video prohlídka</figcaption>
+      </figure>'''
+
 import hashlib
 ASSET_V={k:hashlib.md5(open(f,'rb').read()).hexdigest()[:8] for k,f in (("css","css/style.css"),("js","js/main.js"))}
 
@@ -125,7 +131,7 @@ HTML = f'''<!doctype html>
     <h1><span class="ln">Byt, </span><span class="ln">který </span><span class="ln">má&nbsp;<span class="acc">vše</span></span><em>uprostřed zeleně, kousek od centra Prahy</em></h1>
     <p class="sub"><span class="spec">Byt 3+kk, 78,1&nbsp;m² + terasa 14,8&nbsp;m² v luxusní rezidenci v Praze.</span><br class="pc"><span class="mo">Luxusní rezidence, kompletně vybavený</span><span class="pc">Kompletně vybavený</span>, připravený k okamžitému nastěhování.<br class="pc"> Prodej přímo od majitele, bez realitní kanceláře a provize.</p>
     <div class="hero-actions">
-      <a class="btn btn-light" href="#kontakt">Domluvit si prohlídku</a>
+      <a class="btn btn-light" href="#galerie" data-video><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Video prohlídka</a>
       <a class="btn btn-ghost" href="#galerie">Galerie</a>
     </div>
   </div>
@@ -163,17 +169,12 @@ HTML = f'''<!doctype html>
     </div>
     <div class="grid-wrap">
       <div class="grid">
+{vtile}
 {tiles}
       </div>
       <div class="more" hidden><button class="btn btn-green more-btn" type="button">Zobrazit všech <span class="more-n"></span> fotek</button></div>
     </div>
-    <div class="video-panel" hidden>
-      <div class="video-empty">
-        <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
-        <strong>Video z bytu</strong>
-        <span>Připravujeme</span>
-      </div>
-    </div>
+    <div class="video-panel" hidden></div>
   </div>
 </section>
 
@@ -368,6 +369,9 @@ HTML = f'''<!doctype html>
   <button class="p" aria-label="Předchozí">←</button>
   <button class="n" aria-label="Další">→</button>
   <figure><img alt=""><figcaption></figcaption></figure>
+</div>
+<div class="vp" role="dialog" aria-modal="true" aria-label="Video prohlídka">
+  <button class="x" aria-label="Zavřít video">✕</button>
 </div>
 
 <script src="js/main.js?v={ASSET_V["js"]}" defer></script>

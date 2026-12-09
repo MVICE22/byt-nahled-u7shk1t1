@@ -1,0 +1,22 @@
+#!/bin/bash
+# Z originálních videí vyrobí webové verze + postery do media/.
+# Použití: tools/video.sh <na-sirku.mp4> <na-vysku.mp4> [sekunda-posteru-sirka=56] [sekunda-posteru-vyska=2]
+# Výstup: media/prohlidka-siroka.mp4, media/prohlidka-mobil.mp4, media/poster-siroka.webp, media/poster-mobil.webp
+set -euo pipefail
+cd "$(dirname "$0")/.."
+W="${1:?chybí video na šířku}"; M="${2:?chybí video na výšku}"
+PW="${3:-56}"; PM="${4:-2}"
+mkdir -p media
+enc(){ ffmpeg -y -v error -i "$1" -c:v libx264 -preset slow -crf 20 -maxrate 10M -bufsize 20M \
+  -profile:v high -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k "$2"; }
+enc "$W" media/prohlidka-siroka.mp4 &
+enc "$M" media/prohlidka-mobil.mp4 &
+wait
+T="$(mktemp -d)"
+ffmpeg -y -v error -ss "$PW" -i "$W" -frames:v 1 -vf scale=1600:-2 "$T/w.png"
+ffmpeg -y -v error -ss "$PM" -i "$M" -frames:v 1 -vf scale=900:-2  "$T/m.png"
+cwebp -quiet -q 85 "$T/w.png" -o media/poster-siroka.webp
+cwebp -quiet -q 85 "$T/m.png" -o media/poster-mobil.webp
+rm -rf "$T"
+ls -lh media
+for f in media/*.mp4; do s=$(stat -f%z "$f"); [ "$s" -lt 100000000 ] || { echo "POZOR: $f nad 100 MB (limit GitHub Pages)"; exit 1; }; done

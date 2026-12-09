@@ -34,7 +34,7 @@
     if(expanded||v.length<=full+cols){gwrap.classList.remove('collapsed');more.hidden=true;gwrap.style.removeProperty('--peek');return}
     var t=v[full-1], gap=parseFloat(getComputedStyle(grid).rowGap)||12;
     gwrap.style.setProperty('--peek',(t.offsetTop+t.offsetHeight+gap+t.offsetHeight*.42)+'px');
-    $('.more-n').textContent=v.length;
+    $('.more-n').textContent=v.filter(function(x){return !x.hasAttribute('data-video')}).length;
     gwrap.classList.add('collapsed');more.hidden=false;
     v.slice(full,full+cols).forEach(function(x){var i=$('img',x);if(i)i.loading='eager'});
   }
@@ -50,23 +50,49 @@
     $$('.tab').forEach(function(x){x.setAttribute('aria-pressed',x===t)});
     var f=t.dataset.f, isV=(f==='video');
     gwrap.hidden=isV; $('.video-panel').hidden=!isV;
-    if(isV)return;
+    if(isV){panelVideo();return}
     tiles.forEach(function(el){el.classList.toggle('hide',f!=='all'&&el.dataset.c.split(' ').indexOf(f)<0)});
     expanded=false; layout();
   })});
 
-  // video v galerii: soubor media/prohlidka.mp4 se použije automaticky, jakmile existuje
-  var vp=$('.video-panel');
-  if(vp && window.fetch && location.protocol.indexOf('http')===0){
-    fetch('media/prohlidka.mp4',{method:'HEAD'}).then(function(r){
-      if(!r.ok)return;
-      vp.innerHTML='<video controls playsinline preload="metadata"><source src="media/prohlidka.mp4" type="video/mp4"></video>';
-    }).catch(function(){});
+  // video prohlídka: na výšku (telefon) / na šířku (počítač) podle poměru okna
+  function pick(){
+    var portrait=window.matchMedia('(max-aspect-ratio: 1/1)').matches;
+    return portrait?{src:'media/prohlidka-mobil.mp4',poster:'media/poster-mobil.webp'}:{src:'media/prohlidka-siroka.mp4',poster:'media/poster-siroka.webp'};
   }
+  // záložka Video v galerii: přehrávač s posterem, stáhne se až po spuštění (preload=none)
+  var vp=$('.video-panel');
+  function panelVideo(){
+    var c=pick(), v=$('video',vp);
+    if(!v){v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='none';vp.appendChild(v)}
+    if(v.getAttribute('data-src')!==c.src){v.setAttribute('data-src',c.src);v.poster=c.poster;v.src=c.src}
+  }
+  // celoobrazovkový přehrávač (tlačítko v úvodu + dlaždice v galerii), spustí se hned
+  var vm=$('.vp'), vmv=null;
+  function openVideo(){
+    var c=pick();
+    if(!vmv){vmv=document.createElement('video');vmv.controls=true;vmv.playsInline=true;vmv.setAttribute('playsinline','');vmv.preload='auto';vm.appendChild(vmv)}
+    vmv.poster=c.poster;vmv.src=c.src;
+    vm.classList.add('open');document.body.style.overflow='hidden';
+    var pr=vmv.play(); if(pr&&pr.catch)pr.catch(function(){});
+    $('.x',vm).focus();
+  }
+  function closeVideo(){
+    if(!vm.classList.contains('open'))return;
+    vm.classList.remove('open');document.body.style.overflow='';
+    if(vmv){vmv.pause();vmv.removeAttribute('src');vmv.load()}
+  }
+  $$('[data-video]').forEach(function(el){
+    el.addEventListener('click',function(e){e.preventDefault();openVideo()});
+    el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openVideo()}});
+  });
+  $('.x',vm).addEventListener('click',closeVideo);
+  vm.addEventListener('click',function(e){if(e.target===vm)closeVideo()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeVideo()});
 
   // lightbox
   var lb=$('.lb'), lbImg=$('img',lb), lbCap=$('figcaption',lb), lbCount=$('.count',lb), cur=0, set=[];
-  function visible(){return vis()}
+  function visible(){return vis().filter(function(x){return !x.hasAttribute('data-video')})}
   function show(i){
     cur=(i+set.length)%set.length; var t=set[cur];
     lbImg.src=t.dataset.full; lbImg.alt=t.dataset.cap; lbCap.textContent=t.dataset.cap;
@@ -75,7 +101,7 @@
   }
   function open(t){set=visible();cur=set.indexOf(t);lb.classList.add('open');document.body.style.overflow='hidden';show(cur);$('.x',lb).focus()}
   function close(){lb.classList.remove('open');document.body.style.overflow='';lbImg.removeAttribute('src')}
-  tiles.forEach(function(t){t.addEventListener('click',function(){open(t)})});
+  tiles.forEach(function(t){if(!t.hasAttribute('data-video'))t.addEventListener('click',function(){open(t)})});
   $('.x',lb).addEventListener('click',close);
   $('.p',lb).addEventListener('click',function(){show(cur-1)});
   $('.n',lb).addEventListener('click',function(){show(cur+1)});
