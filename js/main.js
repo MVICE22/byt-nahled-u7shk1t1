@@ -64,7 +64,9 @@
   var IC={play:'M8 5v14l11-7z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',vol:'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z',fs:'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z'};
   function ic(d,c){return '<svg class="'+(c||'')+'" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="'+d+'" fill="currentColor"/></svg>'}
   function fmt(t){t=Math.max(0,t|0);return (t/60|0)+':'+('0'+t%60).slice(-2)}
-  function player(){
+  // telefon (dotykový displej): video se po spuštění samo roztáhne na celou obrazovku
+  function phone(){return window.matchMedia('(hover: none) and (pointer: coarse) and (max-width: 1000px)').matches}
+  function player(onExit){
     var w=document.createElement('div'); w.className='vwrap paused';
     var v=document.createElement('video'); v.playsInline=true; v.setAttribute('playsinline',''); w.appendChild(v);
     var bar=document.createElement('div'); bar.className='vc';
@@ -73,11 +75,27 @@
       '<button type="button" class="mu" aria-label="Zvuk zapnout / vypnout">'+ic(IC.vol)+'</button>'+
       '<button type="button" class="fs" aria-label="Celá obrazovka">'+ic(IC.fs)+'</button>';
     w.appendChild(bar);
+    var auto=false;
+    function enterFs(){
+      try{
+        if(w.requestFullscreen){auto=true;var r=w.requestFullscreen();if(r&&r.catch)r.catch(function(){auto=false})}
+        else if(w.webkitRequestFullscreen){auto=true;w.webkitRequestFullscreen()}
+        else if(v.webkitEnterFullscreen){ // iPhone Safari: jen nativní celá obrazovka přehrávače
+          auto=true;
+          if(v.readyState>=1)v.webkitEnterFullscreen();
+          else v.addEventListener('loadedmetadata',function(){try{v.webkitEnterFullscreen()}catch(e){auto=false}},{once:true});
+        }
+      }catch(e){auto=false}
+    }
+    function left(){if(auto){auto=false;if(onExit)onExit()}}
+    document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement)left()});
+    document.addEventListener('webkitfullscreenchange',function(){if(!document.webkitFullscreenElement)left()});
+    v.addEventListener('webkitendfullscreen',left);
     var seek=$('.seek',bar), tm=$('.tm',bar);
     function toggle(){if(v.paused){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}else v.pause()}
     v.addEventListener('click',toggle);
     $('.pp',bar).addEventListener('click',toggle);
-    v.addEventListener('play',function(){w.classList.remove('paused')});
+    v.addEventListener('play',function(){w.classList.remove('paused');if(phone()&&!auto)enterFs()});
     v.addEventListener('pause',function(){w.classList.add('paused')});
     v.addEventListener('ended',function(){w.classList.add('paused')});
     function upd(){tm.textContent=fmt(v.currentTime)+' / '+fmt(v.duration||0);if(v.duration)seek.value=Math.round(v.currentTime/v.duration*1000)}
@@ -103,7 +121,7 @@
   var vm=$('.vp'), mp=null;
   function openVideo(){
     var c=pick();
-    if(!mp){mp=player();mp.v.preload='auto';vm.appendChild(mp.w)}
+    if(!mp){mp=player(closeVideo);mp.v.preload='auto';vm.appendChild(mp.w)}
     mp.v.poster=c.poster;mp.v.src=c.src;
     vm.classList.add('open');document.body.style.overflow='hidden';
     var pr=mp.v.play(); if(pr&&pr.catch)pr.catch(function(){});
