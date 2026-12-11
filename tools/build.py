@@ -376,6 +376,7 @@ HTML = f'''<!doctype html>
 
 <script src="js/main.js?v={ASSET_V["js"]}" defer></script>
 <script src="js/map.js?v=2" defer></script>
+<script data-goatcounter="https://prodavamsvujbyt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
 '''
